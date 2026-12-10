@@ -1,0 +1,18 @@
+Gear,depth_band_m,hauls,positives,negatives,prevalence
+HDPE Shrimp trawl,"[0.0, 10.0)",4,0,4,0.0
+HDPE Shrimp trawl,"[10.0, 20.0)",42,5,37,0.11904761904761904
+HDPE Shrimp trawl,"[20.0, 30.0)",17,7,10,0.4117647058823529
+HDPE Shrimp trawl,"[30.0, 40.0)",147,70,77,0.47619047619047616
+HDPE Trouser trawl,"[0.0, 10.0)",2,0,2,0.0
+HDPE Trouser trawl,"[10.0, 20.0)",6,3,3,0.5
+HDPE Trouser trawl,"[30.0, 40.0)",18,18,0,1.0
+Large ring seine,"[20.0, 30.0)",1,0,1,0.0
+Large ring seine,"[40.0, inf)",1,0,1,0.0
+Mini ring seine,"[0.0, 10.0)",43,9,34,0.20930232558139536
+Mini ring seine,"[10.0, 20.0)",22,5,17,0.22727272727272727
+Mini ring seine,"[20.0, 30.0)",6,1,5,0.16666666666666666
+Ring seine,"[0.0, 10.0)",36,8,28,0.2222222222222222
+Ring seine,"[10.0, 20.0)",95,10,85,0.10526315789473684
+Ring seine,"[20.0, 30.0)",42,3,39,0.07142857142857142
+Ring seine,"[30.0, 40.0)",6,2,4,0.3333333333333333
+Ring seine,"[40.0, inf)",1,0,1,0.0

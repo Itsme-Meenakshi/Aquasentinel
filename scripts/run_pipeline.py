@@ -1,6 +1,6 @@
 """Run the whole AquaSentinel pipeline:  cleaned hauls -> SST features -> model comparison -> twin state.
 
-  python scripts/run_pipeline.py                       # download NOAA OISST SST and use it
+  python scripts/run_pipeline.py                       # use the NOAA OISST cache or download into the experiment
   python scripts/run_pipeline.py --sst-csv file.csv    # use a manually downloaded SST grid instead
   python scripts/run_pipeline.py --skip-sst            # season / location / depth models only
   python scripts/run_pipeline.py --quick               # fewer repeats and permutations (for testing)
@@ -8,6 +8,8 @@
 Prerequisite: python notebooks/05_data_cleaning.py   (creates data/processed/pufferfish_cleaned.csv)
 """
 import argparse, json, sys
+from datetime import datetime, timezone
+from uuid import uuid4
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -31,7 +33,13 @@ a = ap.parse_args()
 if a.quick:
     ev.EV.update(cv_repeats=2, permutations=40, bootstrap=200)
 
-reports, artifacts = PROJECT_ROOT / "reports", PROJECT_ROOT / "artifacts"
+if a.skip_sst and (a.require_sst or a.sst_csv or a.refresh_sst):
+    ap.error("--skip-sst cannot be combined with SST options")
+mode = "prehaul" if a.skip_sst else "sst"
+version = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid4().hex[:8]
+experiment = PROJECT_ROOT / "experiments" / "legacy" / mode / version
+reports, artifacts = experiment / "reports", experiment / "artifacts"
+reports.mkdir(parents=True, exist_ok=False)
 (artifacts / "metrics").mkdir(parents=True, exist_ok=True)
 
 print("1/5  Loading hauls ...")
@@ -46,21 +54,24 @@ if not a.skip_sst:
         if a.sst_csv:
             grid = sstmod.load_manual_csv(a.sst_csv)
         else:
-            grid = sstmod.fetch_oisst(hauls.date.min() - pd.Timedelta(days=20), hauls.date.max(), refresh=a.refresh_sst)
+            cache = PROJECT_ROOT / CFG["sst"]["cache_file"]
+            if cache.exists() and not a.refresh_sst:
+                grid = sstmod.load_manual_csv(cache)
+            else:
+                grid = sstmod.fetch_oisst(
+                    hauls.date.min() - pd.Timedelta(days=20), hauls.date.max(),
+                    cache_file=experiment / "oisst_cache.csv", refresh=a.refresh_sst)
         sst_feats = sstmod.match_hauls_to_sst(hauls, grid)
         rep = sstmod.matching_report(sst_feats)
         (reports / "sst_matching_report.json").write_text(json.dumps(rep, indent=2, default=float))
         print("    ", rep)
-    except Exception as e:  # network blocked, server changed, bad file ...
-        if a.require_sst:
-            raise
-        print(f"     SST unavailable ({type(e).__name__}: {str(e)[:200]}).\n"
-              "     Continuing WITHOUT temperature.\n"
-              "     Fix: open this link in a browser (try another network, e.g. a phone hotspot), save the CSV, then run\n"
-              "          python scripts/run_pipeline.py --sst-csv path\\to\\file.csv\n     "
-              + sstmod.manual_download_url(hauls.date.min() - pd.Timedelta(days=20), hauls.date.max()))
+        if not rep["matched"]:
+            raise ValueError("No hauls match the required SST input")
+    except (OSError, ValueError, RuntimeError) as error:
+        raise SystemExit(f"SST experiment failed: {error}. Use --skip-sst for a pre-haul-only run.") from error
+
 df = build_features(hauls, sst_feats)
-df.to_csv(PROJECT_ROOT / "data" / "processed" / "hauls_with_features.csv", index=False)
+df.to_csv(experiment / "hauls_with_features.csv", index=False)
 
 print("3/5  Comparing models on later hauls (this takes a few minutes) ...")
 names = list(CANDIDATES)
@@ -94,11 +105,11 @@ summary = {"selected_model": best.model, "selected_chrono_ap": round(float(best.
            "ci_overlaps_seasonal_baseline": bool(best.chrono_ap_ci_low < seas.chrono_average_precision)}
 (artifacts / "metrics" / "summary.json").write_text(json.dumps(summary, indent=2))
 print("     ", summary)
-fit_final(df, best.model)
+fit_final(df, best.model, out_dir=artifacts / "models")
 
 print("5/5  Initialising the twin state ...")
-tw = TwinState()
+tw = TwinState(artifacts / "twin")
 rec = tw.initialise(df)
 print(f"     twin version {rec['version']} | model {rec['model']} | out-of-time AP {rec['out_of_time_ap']} "
       f"(seasonal baseline {rec['seasonal_baseline_ap']}, base rate {rec['base_rate']})")
-print("\nDone. Results: reports/model_comparison.csv, reports/*.png.  Dashboard: streamlit run app/main.py")
+print(f"Results and isolated Twin: {experiment}")

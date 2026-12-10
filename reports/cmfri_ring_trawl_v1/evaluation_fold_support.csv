@@ -1,0 +1,29 @@
+schedule,fold,test_gear,test_start,test_stop_exclusive,same_family_train,same_family_train_positives,combined_train,combined_train_positives,test_n,test_positives
+ring_seine,1,all_in_family,2025-02-20,2025-07-17,101,14,317,102,30,5
+ring_seine,1,Mini ring seine,2025-02-20,2025-07-17,101,14,317,102,16,2
+ring_seine,1,Ring seine,2025-02-20,2025-07-17,101,14,317,102,14,3
+ring_seine,2,all_in_family,2025-07-17,2025-10-07,131,19,367,122,30,5
+ring_seine,2,Large ring seine,2025-07-17,2025-10-07,131,19,367,122,2,0
+ring_seine,2,Mini ring seine,2025-07-17,2025-10-07,131,19,367,122,2,0
+ring_seine,2,Ring seine,2025-07-17,2025-10-07,131,19,367,122,26,5
+ring_seine,3,all_in_family,2025-10-07,2025-11-26,161,24,397,127,31,3
+ring_seine,3,Mini ring seine,2025-10-07,2025-11-26,161,24,397,127,2,0
+ring_seine,3,Ring seine,2025-10-07,2025-11-26,161,24,397,127,29,3
+ring_seine,4,all_in_family,2025-11-26,2026-03-23,192,27,428,130,30,11
+ring_seine,4,Mini ring seine,2025-11-26,2026-03-23,192,27,428,130,9,5
+ring_seine,4,Ring seine,2025-11-26,2026-03-23,192,27,428,130,21,6
+ring_seine,5,all_in_family,2026-03-23,2026-06-25,222,38,458,141,31,0
+ring_seine,5,Mini ring seine,2026-03-23,2026-06-25,222,38,458,141,8,0
+ring_seine,5,Ring seine,2026-03-23,2026-06-25,222,38,458,141,23,0
+trawl,1,all_in_family,2023-11-30,2023-12-26,94,10,123,13,28,13
+trawl,1,HDPE Shrimp trawl,2023-11-30,2023-12-26,94,10,123,13,28,13
+trawl,2,all_in_family,2023-12-26,2024-03-20,122,23,151,26,28,21
+trawl,2,HDPE Shrimp trawl,2023-12-26,2024-03-20,122,23,151,26,28,21
+trawl,3,all_in_family,2024-03-20,2024-05-01,150,44,179,47,28,21
+trawl,3,HDPE Shrimp trawl,2024-03-20,2024-05-01,150,44,179,47,12,10
+trawl,3,HDPE Trouser trawl,2024-03-20,2024-05-01,150,44,179,47,16,11
+trawl,4,all_in_family,2024-05-01,2024-11-07,178,65,207,68,28,17
+trawl,4,HDPE Shrimp trawl,2024-05-01,2024-11-07,178,65,207,68,28,17
+trawl,5,all_in_family,2024-11-07,2025-05-10,206,82,274,85,30,21
+trawl,5,HDPE Shrimp trawl,2024-11-07,2025-05-10,206,82,274,85,20,11
+trawl,5,HDPE Trouser trawl,2024-11-07,2025-05-10,206,82,274,85,10,10

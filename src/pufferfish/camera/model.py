@@ -4,6 +4,7 @@ Architecture: MobileNetV3-Small with transfer learning (ImageNet pretrained).
 CPU-compatible. Optional ResNet18 comparison.
 """
 from __future__ import annotations
+import csv
 import json
 import time
 from pathlib import Path
@@ -15,6 +16,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 from torchvision import datasets, models, transforms
 
+from pufferfish.camera.integrity import groups, inspect_image
 from pufferfish.camera.dataset import CLASS_NAMES, CLASS_TO_IDX, IDX_TO_CLASS
 
 # Reproducibility
@@ -85,19 +87,56 @@ def create_dataloaders(
     Expects data_dir/{train,val,test}/{class_name}/ structure.
     """
     loaders = {}
+    images = {}
+    names = {}
     for split in ("train", "val", "test"):
         split_dir = data_dir / split
         if not split_dir.exists():
             continue
         ds = datasets.ImageFolder(split_dir, transform=get_transforms(split))
-        # Verify class mapping matches our expected order
         if ds.class_to_idx != CLASS_TO_IDX:
-            # ImageFolder uses alphabetical order, which should match our CLASS_NAMES
-            pass  # Log warning but proceed
+            raise ValueError(f"{split_dir}: expected class mapping {CLASS_TO_IDX}, got {ds.class_to_idx}")
+        for filename, target in ds.samples:
+            file = Path(filename)
+            key = file.relative_to(data_dir).as_posix()
+            try:
+                image = inspect_image(file)
+            except (OSError, ValueError) as error:
+                raise ValueError(f"Unreadable camera image: {file}") from error
+            prior = names.setdefault(file.name.casefold(), image["sha256"])
+            if prior != image["sha256"]:
+                raise ValueError(f"Filename collision: {file}")
+            images[key] = dict(image, split=split, class_label=IDX_TO_CLASS[target])
         loaders[split] = DataLoader(
             ds, batch_size=batch_size, shuffle=(split == "train"),
             num_workers=num_workers, pin_memory=False
         )
+    if "train" not in loaders:
+        raise ValueError(f"No training dataset in {data_dir}")
+
+    manifest = data_dir / "manifest.csv"
+    if manifest.exists():
+        with manifest.open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            fields = {"prepared_path", "split", "class_label", "sha256", "phash", "group"}
+            if not fields <= set(reader.fieldnames or ()):
+                raise ValueError(f"Invalid manifest columns in {manifest}")
+            seen = set()
+            for row in reader:
+                key = row["prepared_path"]
+                if (key not in images or key in seen or not row["group"]
+                        or any(row[field] != str(images[key][field])
+                               for field in ("split", "class_label", "sha256", "phash"))):
+                    raise ValueError(f"Invalid manifest entry: {key!r}")
+                seen.add(key)
+                images[key]["group_id"] = row["group"]
+            if seen != images.keys():
+                raise ValueError(f"Manifest is missing images in {data_dir}")
+    rows = list(images.values())
+    for members in groups(rows, distance=8):
+        splits = {rows[i]["split"] for i in members}
+        if len(splits) > 1:
+            raise ValueError(f"Duplicate or related camera images cross splits: {sorted(splits)}")
     return loaders
 
 
