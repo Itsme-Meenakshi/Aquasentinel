@@ -1,0 +1,80 @@
+{
+  "baseline": {
+    "average_precision": 0.4003960110949323,
+    "roc_auc": 0.6954752604166665,
+    "brier": 0.11940698029582054,
+    "brier_skill": 0.11779220068480378
+  },
+  "legacy": {
+    "average_precision": 0.4003960110949323,
+    "roc_auc": 0.6954752604166665,
+    "brier": 0.11940698029582054,
+    "brier_skill": 0.10196000235851621,
+    "log_loss": 0.4265403771639309,
+    "prevalence": 0.15789473684210525,
+    "n": 152,
+    "positives": 24
+  },
+  "selected": {
+    "mode": "seasonal",
+    "model": "logistic_season2",
+    "calibration": "raw",
+    "family": "A",
+    "ap_low": 0.2090380730135208,
+    "ap_high": 0.5799155641428704,
+    "delta_ap_low": 0.0,
+    "delta_ap_high": 0.0,
+    "delta_ap": 0.0,
+    "fallback_count": 0,
+    "n": 152,
+    "positives": 24,
+    "prevalence": 0.15789473684210525,
+    "average_precision": 0.4003960110949323,
+    "roc_auc": 0.6954752604166665,
+    "precision": 0.32142857142857145,
+    "recall": 0.75,
+    "f1": 0.45,
+    "f2": 0.5921052631578947,
+    "specificity": 0.703125,
+    "balanced_accuracy": 0.7265625,
+    "accuracy": 0.7105263157894737,
+    "mcc": 0.3425303036646122,
+    "brier": 0.11940698029582054,
+    "brier_skill": 0.11779220068480378,
+    "log_loss": 0.4265403771639309,
+    "mean_probability": 0.18063514582021437,
+    "calibration_bias": 0.02274040897810911,
+    "tn": 90,
+    "fp": 38,
+    "fn": 6,
+    "tp": 18,
+    "version": "v1",
+    "artifact": "artifacts\\phase3\\v1",
+    "promotion": "retain active model pending prospective validation",
+    "rule": "Positive paired block-bootstrap lower bound on AP gain, no Brier or AUC degradation, and operationally available features. Otherwise retain baseline."
+  },
+  "highest_ap_sst": {
+    "model": "season_sst_sd7",
+    "calibration": "sigmoid",
+    "average_precision": 0.42751861775250416,
+    "roc_auc": 0.74560546875,
+    "brier": 0.12255678352402559,
+    "delta_ap_low": -0.04364487724259608,
+    "delta_ap_high": 0.1297467654234214,
+    "fallback_count": 0
+  },
+  "lowest_brier_sst": {
+    "model": "season_sst_trend7",
+    "calibration": "sigmoid",
+    "brier": 0.11834534586048798,
+    "average_precision": 0.38016417754599086
+  },
+  "thresholds": [
+    0.1,
+    0.15,
+    0.2,
+    0.3,
+    0.5
+  ],
+  "uncertainty": "600 paired bootstrap draws of nonoverlapping 30-day calendar blocks"
+}

@@ -42,4 +42,14 @@ __pycache__/
 
 # Generated model files
 artifacts/
-camera/
+/camera/
+/data/camera/
+# Local dataset review outputs can include images and contributor metadata.
+/reports/camera_contact_sheet.png
+/reports/camera_dataset_inventory.csv
+/reports/camera_duplicate_groups.csv
+/reports/camera_manual_review.csv
+
+# Local experiments contain private haul rows and model artifacts.
+/experiments/
+/reports/phase3/oof_predictions.csv
